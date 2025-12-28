@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>小渔童和年画 - 在线朗读作业</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root{ --bg:#fff8ff; --card:#fff; --accent:#ff9fc4; --accent-hover:#ff7eb0; --accent2:#ffd6a5; --text:#333; --muted:#7a6b7a; --shadow: 0 8px 24px rgba(122,107,122,0.12); }
+    html,body{height:100%;margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:url('https://wallpaperaccess.com/full/1164977.jpg') center/cover no-repeat fixed;color:var(--text)}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing: border-box;}
+    .card{width:800px; max-width:100%; background:var(--card); border-radius:24px; padding:40px; box-shadow:var(--shadow); display:flex; flex-direction: column; align-items:center; transition: all 0.3s ease;}
+    .header-area{text-align:center; margin-bottom: 20px;}
+    .avatar{width:80px;height:80px;border-radius:20px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:36px;box-shadow:0 6px 18px rgba(255,159,196,0.3);margin-bottom: 15px;}
+    h1{margin:0;font-size:24px;color:#4a3b4a;}
+    p.subtitle{margin:8px 0 0;color:var(--muted);font-size:14px;}
+    .view-section { display: none; width: 100%; animation: fadeIn 0.5s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+    
+    .form-group { margin-bottom: 20px; text-align: left; width: 100%; max-width: 320px; margin: 0 auto 20px auto; }
+    label { display: block; margin-bottom: 8px; font-weight: bold; color: var(--muted); }
+    select { width: 100%; padding: 12px; border: 2px solid #ffe4ed; border-radius: 12px; font-size: 16px; outline: none; }
+    
+    /* Google 按钮容器 */
+    .google-btn-wrapper { width: 100%; display: flex; justify-content: center; margin: 20px 0; min-height: 50px;}
+
+    .user-card {
+      display: none; background: #f0fff4; border: 1px solid #c6f6d5; 
+      padding: 10px 20px; border-radius: 50px; align-items: center; gap: 10px; margin-bottom: 20px;
+    }
+    .user-card img { width: 30px; height: 30px; border-radius: 50%; }
+    .user-card span { font-weight: bold; color: #276749; font-size: 14px; }
+
+    .btn-large {
+      background: linear-gradient(90deg,var(--accent),#ffd6a5); color: #7a2e4a; border: none; padding: 14px 40px;
+      font-size: 18px; font-weight: bold; border-radius: 50px; cursor: pointer; box-shadow: 0 6px 16px rgba(255,159,196,0.4);
+      transition: transform 0.2s; margin-top: 10px; width: 100%; max-width: 320px;
+    }
+    .btn-large:disabled { opacity: 0.5; cursor: not-allowed; background: #eee; box-shadow:none; color:#aaa; }
+
+    /* 朗读页样式 - 已调整字体大小以适应长句 */
+    .sentence-box{background:linear-gradient(180deg,#ffffff,#fffaf6);border-radius:16px; padding:30px 20px;display:flex; align-items:center; justify-content:center;min-height:220px; width: 100%; margin: 20px 0;border: 1px solid #fff0f5;}
+    /* ⚠️ 修改：字体调整为 26px 以容纳更长的课文 */
+    .sentence{font-size:26px;line-height:1.8;text-align:justify; letter-spacing:1px; color: #444; padding: 0 10px;}
+    .controls{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:10px; flex-wrap: wrap;}
+    .ctrl-btn{padding:10px 20px; border-radius:12px; border:none; cursor:pointer; font-weight:700; font-size: 15px;box-shadow:0 4px 12px rgba(0,0,0,0.05); transition: background 0.2s;}
+    .btn-primary{background:var(--accent);color:#fff;}
+    .btn-ghost{background:#fff; border:2px solid #ffe4ed; color:var(--accent);}
+    .sentence .ch{transition: color 150ms ease, transform 150ms ease; display: inline-block;}
+    
+    @media (max-width:600px){ 
+        .card{padding:24px;} 
+        /* 移动端字体相应缩小 */
+        .sentence{font-size:20px; text-align: left;} 
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    
+    <div id="loginView" class="card view-section active">
+      <div class="header-area">
+        <div class="avatar">📖</div>
+        <h1>小渔童和年画 - 课文朗读</h1>
+        <p class="subtitle">请选择班级并登录 Google 账号</p>
+      </div>
+
+      <div class="form-group">
+        <label>选择班级 (Class)</label>
+        <select id="classSelect">
+          <option value="" disabled selected>请点击选择...</option>
+          <option value="1M">1M</option>
+          <option value="1K">1K</option>
+          <option value="1B">1B</option>
+          <option value="1H">1H</option>
+          <option value="1J">1J</option>
+        </select>
+      </div>
+
+      <div id="userInfo" class="user-card">
+        <img id="userImg" src="" alt="">
+        <span id="userNameDisplay"></span>
+      </div>
+
+      <div class="google-btn-wrapper" id="googleBtnContainer">
+        <div id="g_id_onload"
+             data-client_id="1006856013626-uk3eq5tchv9t65gqosb0k6rst7hi1eeb.apps.googleusercontent.com" 
+             data-callback="handleCredentialResponse"
+             data-auto_prompt="false">
+        </div>
+        <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="sign_in_with" data-shape="rectangular" data-logo_alignment="left"></div>
+      </div>
+
+      <button id="startAppBtn" class="btn-large" disabled>请先登录</button>
+      
+      <p style="font-size:12px; color:#aaa; margin-top:30px;">© 华文课室</p>
+    </div>
+
+    <div id="readingView" class="card view-section">
+      <div style="display:flex;gap:15px;align-items:center;width:100%;margin-bottom:10px;">
+        <div class="avatar" style="width:60px;height:60px;font-size:28px;margin:0;">读</div>
+        <div style="text-align:left;">
+          <h1 style="font-size:20px;">正在朗读</h1>
+          <p class="subtitle" id="studentInfoDisplay">...</p>
+        </div>
+      </div>
+
+      <div class="sentence-box"><div class="sentence" id="sentenceText">加载中...</div></div>
+      <div class="controls">
+        <button id="prevBtn" class="ctrl-btn btn-ghost">⬅ 上一句</button>
+        <button id="playBtn" class="ctrl-btn btn-primary">🔊 朗读</button>
+        <button id="nextBtn" class="ctrl-btn btn-ghost">下一句 ➡</button>
+      </div>
+      <div class="controls" style="margin-top:15px;">
+          <button id="autoBtn" class="ctrl-btn btn-ghost" style="font-size:13px;">自动播放：关</button>
+      </div>
+      <div style="margin-top:15px;font-size:13px;color:var(--muted)" id="footerInfo">进度 1 / 5</div>
+    </div>
+
+    <div id="successView" class="card view-section" style="text-align:center;">
+      <div style="font-size:60px;margin-bottom:20px">🎉</div>
+      <h1 style="margin-bottom:10px">恭喜你！</h1>
+      <p style="color:var(--muted);margin-bottom:30px">你已经完成了今天的朗读功课。</p>
+      <div style="background:#f0fff4;color:#2e7d32;padding:15px;border-radius:12px;margin-bottom:20px;font-size:14px;">
+        ✅ 账号与成绩已提交
+      </div>
+      <button onclick="location.reload()" class="btn-large">再读一次</button>
+    </div>
+  </div>
+
+  <script>
+    // ⚠️ 替换这里为你新发布的 Web App URL
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbypg_ZU1bXIw74TdBCMh0A11yZJbTrmSw3bifEXSnZdJSU1UrdjyW9OwyXuxMXE3SrpXQ/exec";
+    
+    // ✅ 已替换为《小渔童和年画》的课文
+    const sentences = [
+      "从前，有个聪明的小渔童。他是个钓鱼能手，只要他把钓钩放进河里，不一会儿就会有鱼上钩。",
+      "不少人向他学钓鱼。他说：“钓鱼不能求多。我每天只钓一条鱼，钓到鱼就大叫：‘有鱼！有鱼！’，然后开心地回家了。”",
+      "他带着鱼回家去，就给家人做菜，有炒鱼片、炸鱼皮，还有鱼汤，多得吃不完。“有鱼”，就变成“有余”了。",
+      "有位画家照着渔童的样子，画了一幅渔童背着钓竿、抱着大鱼的年画，代表“年年有余”。",
+      "以后，每当过年的时候，大家都喜欢挂起这张可爱的年画。"
+    ];
+    
+    let currentClass = "";
+    let googleUser = null; 
+    let index = 0;
+    let auto = false;
+    let autoTimer = null;
+
+    // Google 登录回调
+    function handleCredentialResponse(response) {
+      const responsePayload = decodeJwtResponse(response.credential);
+      console.log("ID: " + responsePayload.sub);
+      
+      googleUser = {
+        name: responsePayload.name,
+        email: responsePayload.email,
+        picture: responsePayload.picture
+      };
+
+      document.getElementById('googleBtnContainer').style.display = 'none';
+      const userCard = document.getElementById('userInfo');
+      userCard.style.display = 'flex';
+      document.getElementById('userImg').src = googleUser.picture;
+      document.getElementById('userNameDisplay').textContent = googleUser.name;
+
+      checkStartEnable();
+    }
+
+    // JWT 解码
+    function decodeJwtResponse(token) {
+      var base64Url = token.split('.')[1];
+      var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      var jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(jsonPayload);
+    }
+
+    function checkStartEnable() {
+      const btn = document.getElementById('startAppBtn');
+      if(document.getElementById('classSelect').value && googleUser) {
+        btn.disabled = false;
+        btn.textContent = "开始做功课 🚀";
+      }
+    }
+
+    document.getElementById('classSelect').addEventListener('change', (e) => {
+      currentClass = e.target.value;
+      checkStartEnable();
+    });
+
+    document.getElementById('startAppBtn').addEventListener('click', () => {
+      document.getElementById('loginView').classList.remove('active');
+      document.getElementById('loginView').style.display = 'none';
+      const rv = document.getElementById('readingView');
+      rv.style.display = 'flex'; rv.classList.add('active');
+      
+      document.getElementById('studentInfoDisplay').textContent = 
+        `班级: ${currentClass} · ${googleUser.name}`;
+      loadSentence(0);
+    });
+
+    // 朗读逻辑
+    const sentenceText = document.getElementById('sentenceText');
+    function loadSentence(i) {
+      if(i >= sentences.length) { finishHomework(); return; }
+      if(i < 0) return; // 防止越界
+      index = i;
+      // 将句子拆分为字符并包裹 span，方便逐字高亮
+      sentenceText.innerHTML = sentences[index].split('').map((ch,idx)=>`<span class="ch" data-i="${idx}">${ch}</span>`).join('');
+      document.getElementById('footerInfo').textContent = `进度 ${index+1} / ${sentences.length}`;
+    }
+
+    function playCurrent() {
+      window.speechSynthesis.cancel();
+      document.querySelectorAll('.ch').forEach(el=>el.style.color='');
+      
+      const msg = new SpeechSynthesisUtterance(sentences[index]);
+      msg.lang = 'zh-CN'; 
+      msg.rate = 0.9; // 语速
+      
+      // 逐字高亮逻辑
+      msg.onboundary = (e) => { 
+        if(e.name==='word'||typeof e.charIndex==='number') highlight(e.charIndex); 
+      };
+      
+      // 朗读结束后的逻辑
+      msg.onend = () => { 
+        if(auto) autoTimer = setTimeout(()=>loadSentence(index+1)||playCurrent(), 2000); // 长句子读完多停顿一下(2秒)
+      };
+      
+      window.speechSynthesis.speak(msg);
+    }
+    
+    function highlight(i) {
+      document.querySelectorAll('.ch').forEach(el=>el.style.color='');
+      // 高亮逻辑需要稍微模糊匹配，因为长句可能会有标点偏移
+      const span = document.querySelector(`.ch[data-i="${i}"]`);
+      if(span) span.style.color='#ff4fa3';
+    }
+
+    // 提交数据
+    function finishHomework() {
+      auto = false; clearTimeout(autoTimer); window.speechSynthesis.cancel();
+      
+      const formData = new URLSearchParams();
+      formData.append('name', googleUser.name);
+      formData.append('email', googleUser.email);
+      formData.append('class', currentClass);
+      formData.append('score', "完成");
+      formData.append('total', sentences.length);
+
+      // 发送请求
+      fetch(GAS_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: formData
+      });
+
+      document.getElementById('readingView').style.display='none';
+      const sv = document.getElementById('successView');
+      sv.style.display='block'; sv.classList.add('active');
+    }
+
+    document.getElementById('playBtn').onclick = playCurrent;
+    document.getElementById('nextBtn').onclick = ()=>{ window.speechSynthesis.cancel(); loadSentence(index+1); };
+    document.getElementById('prevBtn').onclick = ()=>{ window.speechSynthesis.cancel(); loadSentence(index-1); };
+    document.getElementById('autoBtn').onclick = function() {
+      auto = !auto; this.textContent = auto?"自动播放：开":"自动播放：关";
+      if(auto) playCurrent(); else window.speechSynthesis.cancel();
+    };
+    
+    // 初始化不自动加载，等待点击开始
+  </script>
+</body>
+</html>
